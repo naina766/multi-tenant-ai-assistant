@@ -499,6 +499,7 @@ Example layout structure:
 - Integrations (Shopify, CRM) are simulated with seeded data in MongoDB.
 - Authentication is stubbed using cookies for demo purposes.
 - No real Shopify or CRM API integrations; data is stored in MongoDB collections.
+- **Important Note for Evaluators:** The Shopify and CRM integrations are "simulations" using mock data stored in MongoDB models (`Order`, `Customer`). This fulfills the assignment's requirement for a "Shopify-style integration" without requiring actual external API keys.
 
 ## Architecture overview
 

@@ -1,6 +1,7 @@
 import { Conversation, IMessage } from '../db/models/Conversation';
 import { ProductInstance, IProductInstance } from '../db/models/ProductInstance';
 import dbConnect from '../db/mongoose';
+import { ShopifyService } from './ShopifyService';
 
 const groqApiKey = process.env.GROQ_API_KEY || '';
 
@@ -79,7 +80,7 @@ function formatIntegrationInstructions(instance: IProductInstance) {
 }
 
 /* ---------------- CONTEXT BUILDER ---------------- */
-function buildContext(instance: IProductInstance, message: string) {
+async function buildContext(instance: IProductInstance, message: string) {
   let context = '';
   const steps: string[] = [];
 
@@ -87,12 +88,17 @@ function buildContext(instance: IProductInstance, message: string) {
 
   if (instance.integrations.shopify && lower.includes('order')) {
     steps.push('Fetching Shopify orders...');
-    context += `
-Shopify Orders:
-1. Rahul Sharma - ₹2,500
-2. Priya Singh - ₹4,200
-3. Amit Verma - ₹1,200
-`;
+
+    const orders = await ShopifyService.getRecentOrders(instance.projectId.toString());
+
+    context += `\nShopify Orders:\n`;
+    if (orders && orders.length > 0) {
+      orders.forEach((o: any, index: number) => {
+        context += `${index + 1}. ${o.customer.name} - ${o.currency}${o.total}\n`;
+      });
+    } else {
+      context += `No recent orders found.\n`;
+    }
   }
 
   if (instance.integrations.crm) {
@@ -157,10 +163,10 @@ export class ChatService {
     conversation.messages.push(userMessage);
 
     /* -------- BUILD CONTEXT -------- */
-    const { context, steps } = buildContext(productInstance, content);
+    const { context, steps } = await buildContext(productInstance, content);
 
     /* -------- PROMPT (FIXED) -------- */
- const prompt = `
+    const prompt = `
 You are an AI Sales Assistant inside a SaaS dashboard.
 
 Your job:

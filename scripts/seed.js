@@ -1,7 +1,9 @@
 import { Schema as _Schema, model, connect } from 'mongoose';
 import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
+import dotenv from "dotenv";
 
+dotenv.config({ path: ".env.local" }); // 👈 IMPORTANT
 const envPaths = [resolve(process.cwd(), '.env.local'), resolve(process.cwd(), '.env')];
 for (const path of envPaths) {
   if (existsSync(path)) {

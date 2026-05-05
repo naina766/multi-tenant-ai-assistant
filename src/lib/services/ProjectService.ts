@@ -6,4 +6,9 @@ export class ProjectService {
     await dbConnect();
     return Project.findOne({ slug });
   }
+
+  static async getProjectById(id: string): Promise<IProject | null> {
+    await dbConnect();
+    return Project.findById(id);
+  }
 }

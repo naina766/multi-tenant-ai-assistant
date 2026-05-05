@@ -1,17 +1,24 @@
 import dbConnect from '../db/mongoose';
 import { Order } from '../db/models/Order';
 import { Customer, ICustomer } from '../db/models/Customer';
+import { ProjectService } from './ProjectService';
 
 export class ShopifyService {
   static async getRecentOrders(projectId: string) {
     await dbConnect();
 
+    const project = await ProjectService.getProjectById(projectId);
+    if (!project?.integrations?.shopify) {
+      return []; // Return empty data or throw an error depending on requirement, but returning array is safer
+    }
+
     const orders = await Order.find({ projectId })
       .sort({ createdAt: -1 })
       .limit(5)
-      .populate('customerId');
+      .populate('customerId')
+      .lean();
 
-    return orders.map((order) => {
+    return orders.map((order: any) => {
       const customer = order.customerId as unknown as ICustomer | null;
       return {
         orderNumber: order.orderNumber,
@@ -29,6 +36,11 @@ export class ShopifyService {
 
   static async getFollowUpSuggestions(projectId: string) {
     await dbConnect();
+
+    const project = await ProjectService.getProjectById(projectId);
+    if (!project?.integrations?.shopify) {
+      return [];
+    }
 
     const customers = await Customer.find({ projectId, needsFollowUp: true })
       .sort({ lastContactedAt: 1 })
